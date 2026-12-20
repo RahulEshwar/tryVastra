@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+:root {
+  /* Sandalwood and jasmine by day */
+  --ivory: #faf3e7;
+  --paper: #fffbf4;
+  --ink: #2a1a12;
+  --muted: #6f5b4b;
+  --line: #ead8bb;
+  --gold: #c9962b;
+  --gold-deep: #9a6b12;
+  --kumkum: #9e1b32;
+  --kumkum-deep: #7a1426;
+  --haldi: #e2a82b;
+  --peacock: #0e4a55;
+  --leaf: #2f6b3a;
+  /* Fixed: text on coloured surfaces, and deep surfaces, in both themes */
+  --cream: #fff8ec;
+  --night: #160f0b;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-ivory: var(--ivory);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-kumkum: var(--kumkum);
+  --color-kumkum-deep: var(--kumkum-deep);
+  --color-haldi: var(--haldi);
+  --color-peacock: var(--peacock);
+  --color-leaf: var(--leaf);
+  --color-cream: var(--cream);
+  --color-night: var(--night);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-cormorant);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--haldi);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #f2d79a;
+  color: #2a1a12;
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--kumkum);
+  font-weight: 600;
+}
+
+/* A real zari border, woven into the page as a divider. */
+.zari-band {
+  height: 40px;
+  background: url("/sarees/zari-band.jpg") repeat-x center / auto 40px;
+}
+
+.zari-band-thin {
+  height: 22px;
+  background: url("/sarees/zari-band.jpg") repeat-x center / auto 22px;
+}
+
+.shimmer {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--line) 70%, transparent) 30%, var(--paper) 50%, color-mix(in srgb, var(--line) 70%, transparent) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Gentle entrance for the lightbox. */
+.fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .shimmer,
+  .fade-in {
+    animation: none;
+  }
+}

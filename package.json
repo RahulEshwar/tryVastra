@@ -1,0 +1,16 @@
+{
+  "name": "tryvastra",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "cd api && .venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --reload-dir app --port 8000",
+    "dev:web": "npm --prefix web run dev",
+    "setup": "npm run setup:api && npm run setup:web",
+    "setup:api": "cd api && python -m venv .venv && .venv\\Scripts\\python.exe -m pip install -r requirements.txt",
+    "setup:web": "npm --prefix web install",
+    "prepare:poses": "cd api && .venv\\Scripts\\python.exe -m app.prepare_templates"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
