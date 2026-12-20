@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
+from .config import TEMPLATES
 
 # Region ids and the colours used to paint them (shared with the web mask editor).
 REGIONS = {

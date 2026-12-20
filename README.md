@@ -1,6 +1,6 @@
 # tryVastra
 
-Every saree, beautifully worn. Upload one photo of a saree and see it draped on a model in seven poses, ready for a catalogue.
+Every saree, beautifully worn. Upload photos of a saree's body, border, pallu and blouse and see it draped on a model in seven poses, ready for a catalogue.
 
 ## Run locally
 
@@ -13,11 +13,53 @@ npm run dev        # starts API (http://localhost:8000) and web (http://localhos
 ```
 
 Ctrl+C stops both. To run them separately, use `npm run dev:api` and `npm run dev:web` in two terminals.
-Set `NEXT_PUBLIC_API_URL` in `web/.env.local` if the API runs elsewhere.
+Set `NEXT_PUBLIC_API_URL` in `web/.env.local` if the API runs elsewhere (see `web/.env.example`).
+
+```powershell
+npm test           # API tests (temporary storage, Gemini faked) + web type check and lint
+```
+
+## Code map
+
+**Backend (`api/app/`, FastAPI).** Each file has one job:
+
+| File | Job |
+|---|---|
+| `main.py` | Creates the app: CORS, static files, routes |
+| `config.py` | Folders, API version, allowed uploads |
+| `routes/` | The HTTP endpoints: `health`, `sarees` (create, upload, crop, swap), `renders` (drape, ZIP), `poses` |
+| `schemas.py` | Request and response shapes |
+| `storage.py` | Sarees on disk: one folder per saree (layout described at the top of the file) |
+| `saree.py` | Fabric photo → clean swatch (cut-out, creases, tiling, pallu orientation) |
+| `render.py` | The free local drape engine |
+| `ai_drape.py` | The Gemini drape engine |
+| `fullsaree.py` | The whole saree laid out flat |
+| `templates.py`, `prepare_templates.py` | Model poses: cut-out, regions, one-time preparation |
+| `imaging.py` | Reading uploads as sRGB |
+
+Tests live in `api/tests/` (`npm run test:api`).
+
+**Frontend (`web/src/`, Next.js).** Components never call the API directly; they use `services/`.
+
+| Folder | Job |
+|---|---|
+| `app/` | Routes only; each page renders a feature |
+| `config/` | `env.ts` (API address), `features.ts` (switched-off features) |
+| `services/` | Every API call: `http.ts` (one fetch wrapper, errors), `sarees`, `renders`, `poses`, `health`, `samples` |
+| `types/` | Saree, render and pose types |
+| `lib/` | Helpers: error messages, browser storage, image download |
+| `hooks/` | Reusable behaviour: `useDebounced`, `useModal` (scroll lock + Esc), `useDismiss` (pop-overs) |
+| `components/ui/` | Shared building blocks: `Button`, `SegmentedControl`, `Spinner`, `Alert`, `Overlay`, `Lightbox` |
+| `components/layout/` | `SiteHeader`, `SiteFooter` |
+| `features/studio/` | The app: `StudioPage`, its hooks (`useSaree`: photos; `useLookbook`: drawing looks; `useServerStatus`) and components |
+| `features/autodetect/` | One-photo auto-detect (hidden) |
+| `features/poses/` | Pose region editor at `/templates` |
+
+Secrets (the Gemini key) live only in `api/.env`, never in the frontend.
 
 ## How it works
 
-The app is one page (http://localhost:3000). It takes photos of the body, border, pallu and blouse, in that order; only the body is required. **Try a sample saree** uploads the four photos in `web/public/sarees/` and drapes them, for demos. **Auto-detect** (one photo of the whole saree) is on hold: the code is kept but hidden behind `AUTO_DETECT` in `web/src/lib/features.ts`.
+The app is one page (http://localhost:3000). It takes photos of the body, border, pallu and blouse, in that order; only the body is required. **Try a sample saree** uploads the four photos in `web/public/sarees/` and drapes them, for demos. **Auto-detect** (one photo of the whole saree) is on hold: the code is kept but hidden behind `AUTO_DETECT` in `web/src/config/features.ts`.
 
 1. **Prepare fabric** (`api/app/saree.py`): every upload has its fabric cut out of the studio background. Body photos are made seamlessly tileable; the pallu is turned so its length runs vertically with the decorated end at the bottom; the blouse is kept as one piece.
 2. **Analyse** (auto mode only) (`api/app/saree.py`): the saree is separated from the studio background, its colours are clustered into fabric zones, and the zones are classified as border (thinnest), body (largest) and pallu (best clean area). A clean rectangle is cut from each and trimmed to the motif repeat so it tiles without seams. The blouse defaults to the pallu fabric.

@@ -6,9 +6,12 @@
     "dev:api": "cd api && .venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --reload-dir app --port 8000",
     "dev:web": "npm --prefix web run dev",
     "setup": "npm run setup:api && npm run setup:web",
-    "setup:api": "cd api && python -m venv .venv && .venv\\Scripts\\python.exe -m pip install -r requirements.txt",
+    "setup:api": "cd api && python -m venv .venv && .venv\\Scripts\\python.exe -m pip install -r requirements-dev.txt",
     "setup:web": "npm --prefix web install",
-    "prepare:poses": "cd api && .venv\\Scripts\\python.exe -m app.prepare_templates"
+    "prepare:poses": "cd api && .venv\\Scripts\\python.exe -m app.prepare_templates",
+    "test": "npm run test:api && npm run check:web",
+    "test:api": "cd api && .venv\\Scripts\\python.exe -m pyflakes app tests && .venv\\Scripts\\python.exe -m pytest -q",
+    "check:web": "cd web && npx tsc --noEmit && npx eslint ."
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

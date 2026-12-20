@@ -21,10 +21,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from .config import ENV_FILE
 from .render import _floor_shadow, _hex_rgb
 from .templates import compute_matte
 
-ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 DEFAULT_MODEL = "gemini-2.5-flash-image"
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 TIMEOUT = 180
